@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Animated Landing Page</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --bg: #0f172a;
+        --surface: #111827;
+        --text: #e5e7eb;
+        --muted: #9ca3af;
+        --primary: #22d3ee;
+        --accent: #a78bfa;
+      }
+
+      * { box-sizing: border-box; }
+
+      html, body {
+        margin: 0;
+        padding: 0;
+        font-family: 'Poppins', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+        background: linear-gradient(120deg, #0b1023, var(--bg));
+        color: var(--text);
+      }
+
+      a { color: inherit; text-decoration: none; }
+
+      /* Layout */
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: rgba(17, 24, 39, 0.6);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(255,255,255,0.06);
+      }
+
+      .nav {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 14px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .brand {
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .brand .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 12px var(--primary); }
+
+      .nav a {
+        padding: 8px 10px;
+        margin-left: 8px;
+        color: var(--muted);
+        position: relative;
+        transition: color 220ms ease;
+      }
+      .nav a:hover { color: var(--text); }
+      .nav a::after {
+        content: '';
+        position: absolute;
+        left: 10px; right: 10px; bottom: 4px;
+        height: 2px; border-radius: 2px;
+        background: linear-gradient(90deg, var(--primary), var(--accent));
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 260ms ease;
+      }
+      .nav a:hover::after { transform: scaleX(1); }
+
+      /* Hero */
+      .hero {
+        max-width: 1100px;
+        margin: 64px auto 24px;
+        padding: 0 20px;
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 30px;
+        align-items: center;
+      }
+      @media (max-width: 860px) {
+        .hero { grid-template-columns: 1fr; margin-top: 36px; }
+      }
+
+      .eyebrow { color: var(--primary); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; font-size: 12px; }
+      h1 { font-size: clamp(28px, 5vw, 56px); line-height: 1.05; margin: 12px 0 12px; }
+      .subtitle { color: var(--muted); font-weight: 300; font-size: clamp(14px, 2.2vw, 18px); }
+      .cta {
+        margin-top: 22px;
+        display: flex; gap: 12px; flex-wrap: wrap;
+      }
+      .btn {
+        padding: 12px 18px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--primary), var(--accent));
+        color: #0b1023;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+        box-shadow: 0 10px 20px rgba(34, 211, 238, 0.15), 0 0 0 0 rgba(167, 139, 250, 0.0);
+        transition: transform 220ms ease, box-shadow 220ms ease, filter 220ms ease;
+      }
+      .btn:hover { transform: translateY(-2px); box-shadow: 0 16px 30px rgba(34, 211, 238, 0.25), 0 0 0 6px rgba(167, 139, 250, 0.08); filter: saturate(1.1); }
+      .btn--ghost { background: transparent; border: 1px solid rgba(255,255,255,0.14); color: var(--text); }
+      .btn--ghost:hover { border-color: rgba(255,255,255,0.28); box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
+
+      /* Cards */
+      .features {
+        max-width: 1100px; margin: 28px auto; padding: 0 20px;
+        display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
+      }
+      @media (max-width: 960px) { .features { grid-template-columns: 1fr 1fr; } }
+      @media (max-width: 620px) { .features { grid-template-columns: 1fr; } }
+
+      .card {
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.07);
+        border-radius: 16px; padding: 18px;
+        min-height: 140px;
+        overflow: hidden;
+        position: relative;
+        transition: transform 220ms ease, border-color 220ms ease, background 220ms ease;
+      }
+      .card:hover { transform: translateY(-6px); border-color: rgba(255,255,255,0.16); background: rgba(255,255,255,0.06); }
+      .card h3 { margin: 6px 0 6px; }
+      .card p { margin: 0; color: var(--muted); }
+
+      .glow {
+        position: absolute; inset: -40%;
+        background: radial-gradient(650px 180px at var(--mx, 50%) var(--my, 50%), rgba(167,139,250,0.18), rgba(34,211,238,0.0));
+        pointer-events: none; opacity: 0; transition: opacity 220ms ease;
+      }
+      .card:hover .glow { opacity: 1; }
+
+      /* Animations - keyframes */
+      @keyframes fade-in {
+        from { opacity: 0; }
+        to   { opacity: 1; }
+      }
+
+      @keyframes slide-up {
+        from { opacity: 0; transform: translateY(24px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
+
+      @keyframes slide-in-left {
+        from { opacity: 0; transform: translateX(-28px); }
+        to   { opacity: 1; transform: translateX(0); }
+      }
+
+      @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-6px); }
+      }
+
+      /* Animation helpers */
+      .animate { will-change: transform, opacity; }
+      .fade-in { animation: fade-in 700ms ease-out both; }
+      .slide-up { animation: slide-up 800ms cubic-bezier(.16,.84,.44,1) both; }
+      .slide-in-left { animation: slide-in-left 800ms cubic-bezier(.16,.84,.44,1) both; }
+      .float { animation: float 4s ease-in-out infinite; }
+      .delay-1 { animation-delay: 100ms; }
+      .delay-2 { animation-delay: 200ms; }
+      .delay-3 { animation-delay: 300ms; }
+      .delay-4 { animation-delay: 400ms; }
+
+      /* Respect reduced motion */
+      @media (prefers-reduced-motion: reduce) {
+        * { animation: none !important; transition: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="fade-in animate">
+      <nav class="nav">
+        <div class="brand">
+          <span class="dot float"></span>
+          KodBud
+        </div>
+        <div>
+          <a href="#features">Features</a>
+          <a href="#about">About</a>
+          <a href="#contact">Contact</a>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <div class="eyebrow slide-in-left animate">NEW · Animations Demo</div>
+          <h1 class="slide-up animate">Bring your webpages to life with smooth CSS animations</h1>
+          <p class="subtitle slide-up animate delay-1">This page showcases CSS transitions and keyframe animations like fade-in, slide-in and subtle hover effects. It also respects user motion preferences.</p>
+          <div class="cta slide-up animate delay-2">
+            <button class="btn">Get Started</button>
+            <button class="btn btn--ghost">Learn More</button>
+          </div>
+        </div>
+        <div class="slide-up animate delay-3">
+          <svg viewBox="0 0 400 320" width="100%" height="100%" style="max-width:480px; display:block; margin: 0 auto;">
+            <defs>
+              <linearGradient id="grad" x1="0" x2="1">
+                <stop offset="0%" stop-color="#22d3ee"/>
+                <stop offset="100%" stop-color="#a78bfa"/>
+              </linearGradient>
+              <filter id="glow">
+                <feGaussianBlur stdDeviation="6" result="coloredBlur"/>
+                <feMerge>
+                  <feMergeNode in="coloredBlur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+            </defs>
+            <g filter="url(#glow)">
+              <rect x="30" y="40" rx="18" ry="18" width="340" height="200" fill="none" stroke="url(#grad)" stroke-width="3"/>
+              <circle cx="100" cy="140" r="40" fill="none" stroke="url(#grad)" stroke-width="3"/>
+              <path d="M160 180 Q200 120 240 180 T320 180" fill="none" stroke="url(#grad)" stroke-width="3"/>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <section id="features" class="features">
+        <article class="card fade-in animate">
+          <div class="glow"></div>
+          <h3>Fade-in</h3>
+          <p>Elements gently appear using the <code>@keyframes fade-in</code> effect.</p>
+        </article>
+        <article class="card slide-up animate delay-1">
+          <div class="glow"></div>
+          <h3>Slide-up</h3>
+          <p>Components rise into place with easing for a natural feel.</p>
+        </article>
+        <article class="card slide-in-left animate delay-2">
+          <div class="glow"></div>
+          <h3>Hover transitions</h3>
+          <p>Cards and buttons respond smoothly on hover using CSS transitions.</p>
+        </article>
+      </section>
+
+      <section id="about" class="features" style="margin-top: 8px;">
+        <article class="card slide-up animate">
+          <div class="glow"></div>
+          <h3>Accessible by default</h3>
+          <p>Respects <code>prefers-reduced-motion</code> to reduce animations for sensitive users.</p>
+        </article>
+        <article class="card slide-up animate delay-1">
+          <div class="glow"></div>
+          <h3>Lightweight</h3>
+          <p>Pure CSS animations without extra libraries, fast and portable.</p>
+        </article>
+        <article class="card slide-up animate delay-2">
+          <div class="glow"></div>
+          <h3>Extensible</h3>
+          <p>Add more effects by defining new <code>@keyframes</code> and applying classes.</p>
+        </article>
+      </section>
+
+      <section id="contact" class="features" style="margin-bottom: 60px;">
+        <article class="card slide-in-left animate">
+          <div class="glow"></div>
+          <h3>Contact</h3>
+          <p>Have questions? Reach out and let's build something delightful.</p>
+        </article>
+      </section>
+    </main>
+
+    <script>
+      // Enhance card hover glow to follow the mouse
+      document.querySelectorAll('.card').forEach(card => {
+        const glow = card.querySelector('.glow');
+        card.addEventListener('pointermove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          glow.style.setProperty('--mx', x + 'px');
+          glow.style.setProperty('--my', y + 'px');
+        });
+      });
+    </script>
+  </body>
+  </html>
+
